@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 
@@ -42,7 +43,9 @@ class DepartmentControllerTest {
 
     @Test
     void getAllReturnsTheDepartmentsAsJson() throws Exception {
-        when(departmentService.getAll()).thenReturn(List.of(department(1L, "Finance"), department(2L, "Marketing")));
+        when(departmentService.getAll()).thenReturn(List.of(
+                department(1L, "Finance", Instant.parse("2024-01-01T09:00:00Z"), Instant.parse("2024-01-02T09:00:00Z")),
+                department(2L, "Marketing", Instant.parse("2024-02-01T09:00:00Z"), Instant.parse("2024-02-02T09:00:00Z"))));
 
         mockMvc.perform(get("/api/departments"))
                 .andExpect(status().isOk())
@@ -54,7 +57,8 @@ class DepartmentControllerTest {
     @Test
     void createReturns201AndTheSavedDepartment() throws Exception {
         // any(): the controller creates its own DepartmentDto from the JSON, so the test can't pass that object
-        when(departmentService.create(any())).thenReturn(department(5L, "Research"));
+        when(departmentService.create(any())).thenReturn(
+                department(5L, "Research", Instant.parse("2024-03-01T09:00:00Z"), Instant.parse("2024-03-02T09:00:00Z")));
 
         mockMvc.perform(post("/api/departments")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -124,8 +128,8 @@ class DepartmentControllerTest {
         verify(departmentService).delete(1L);
     }
 
-    private static DepartmentDto department(Long id, String name) {
-        return new DepartmentDto(id, name, Set.of(), false);
+    private static DepartmentDto department(Long id, String name, Instant createdAt, Instant updatedAt) {
+        return new DepartmentDto(id, name, createdAt, updatedAt, Set.of(), false);
     }
 
 }

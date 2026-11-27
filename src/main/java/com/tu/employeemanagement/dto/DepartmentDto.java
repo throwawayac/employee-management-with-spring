@@ -4,6 +4,8 @@ import lombok.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+import java.time.Instant;
+
 import com.tu.employeemanagement.misc.EmployeeManagementConstants.ValidationMessages;
 import com.tu.employeemanagement.misc.EmployeeManagementConstants.ValidationRules;
 
@@ -19,6 +21,8 @@ public class DepartmentDto {
             message = ValidationMessages.DEPARTMENT_NAME_LENGTH)
     private String name;
 
+    private Instant createdAt;
+    private Instant updatedAt;
     
     private java.util.Set<EmployeeDto> employees;
 

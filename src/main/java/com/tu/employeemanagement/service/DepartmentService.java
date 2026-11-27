@@ -51,7 +51,7 @@ public class DepartmentService {
 
         Department department = departmentMapper.toEntity(dto);
         department.setId(null); // the database generates the id, ignore one sent by the client
-        return departmentMapper.toDto(departmentRepository.save(department));
+        return departmentMapper.toDto(departmentRepository.saveAndFlush(department));
     }
 
     public DepartmentDto update(Long id, DepartmentDto dto) {
@@ -64,7 +64,7 @@ public class DepartmentService {
         // change the loaded department instead of saving a new one built by the mapper: that one would have an
         // empty employees set, and with orphanRemoval = true saving it would delete the department's employees
         department.setName(dto.getName());
-        return departmentMapper.toDto(departmentRepository.save(department));
+        return departmentMapper.toDto(departmentRepository.saveAndFlush(department));
     }
 
     public void delete(Long id) {
@@ -75,7 +75,7 @@ public class DepartmentService {
         }
 
         department.setDeleted(true);
-        departmentRepository.save(department);
+        departmentRepository.saveAndFlush(department);
     }
 
     @Deprecated // use delete(); this removes the row for good

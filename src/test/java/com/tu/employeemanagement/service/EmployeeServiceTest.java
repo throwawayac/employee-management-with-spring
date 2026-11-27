@@ -61,7 +61,7 @@ class EmployeeServiceTest {
 
         // the mapper ignores the department, so the service has to look it up by departmentId and set it
         assertThat(employee.getDepartment()).isSameAs(finance);
-        verify(employeeRepository).save(employee);
+        verify(employeeRepository).saveAndFlush(employee);
     }
 
     @Test
@@ -71,7 +71,7 @@ class EmployeeServiceTest {
         assertThatThrownBy(() -> employeeService.create(johnDoe()))
                 .isInstanceOf(ConflictException.class)
                 .hasMessage("Employee email is already in use");
-        verify(employeeRepository, never()).save(any());
+        verify(employeeRepository, never()).saveAndFlush(any());
     }
 
     @Test
@@ -81,7 +81,7 @@ class EmployeeServiceTest {
         assertThatThrownBy(() -> employeeService.create(johnDoe()))
                 .isInstanceOf(ConflictException.class)
                 .hasMessage("Employee phone number is already in use");
-        verify(employeeRepository, never()).save(any());
+        verify(employeeRepository, never()).saveAndFlush(any());
     }
 
     @Test
@@ -106,7 +106,7 @@ class EmployeeServiceTest {
         // unchanged values aren't checked, otherwise they would count as duplicates of themselves
         verify(employeeRepository, never()).existsByEmail(any());
         verify(employeeRepository, never()).existsByPhoneNumber(any());
-        verify(employeeRepository).save(john);
+        verify(employeeRepository).saveAndFlush(john);
     }
 
     @Test
@@ -120,7 +120,7 @@ class EmployeeServiceTest {
         assertThatThrownBy(() -> employeeService.update(1L, request))
                 .isInstanceOf(ConflictException.class)
                 .hasMessage("Employee email is already in use");
-        verify(employeeRepository, never()).save(any());
+        verify(employeeRepository, never()).saveAndFlush(any());
     }
 
     @Test
@@ -134,7 +134,7 @@ class EmployeeServiceTest {
         assertThatThrownBy(() -> employeeService.update(1L, request))
                 .isInstanceOf(ConflictException.class)
                 .hasMessage("Employee phone number is already in use");
-        verify(employeeRepository, never()).save(any());
+        verify(employeeRepository, never()).saveAndFlush(any());
     }
 
     // a valid request; each test changes only the field it's about

@@ -3,7 +3,10 @@ package com.tu.employeemanagement.repository;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import com.tu.employeemanagement.model.Employee;
@@ -29,4 +32,13 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     // only active employees, so a department whose employees are all soft-deleted can be soft-deleted too
     boolean existsByDepartmentIdAndIsDeletedFalse(Long departmentId); // SELECT employee_id FROM employees WHERE department_id = ? AND is_deleted = false LIMIT 1
 
+    // namePattern is never null: EmployeeService passes "%" (matches every name) when no name was given, already in
+    // lower case. The OR is in parentheses of its own, so the department condition applies to every row
+    @Query("""
+            SELECT e FROM Employee e
+            WHERE e.isDeleted = false
+              AND (LOWER(e.firstName) LIKE :namePattern OR LOWER(e.lastName) LIKE :namePattern)
+              AND (:departmentId IS NULL OR e.department.id = :departmentId)
+            """)
+    Page<Employee> search(Long departmentId, String namePattern, Pageable pageable);
 }

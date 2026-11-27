@@ -15,7 +15,7 @@ import com.tu.employeemanagement.misc.EmployeeManagementConstants.ValidationRule
 @AllArgsConstructor
 @Getter
 @Setter
-public class Department {
+public class Department extends AuditableEntity {
     @Id
     @Column(name = "department_id")
     @GeneratedValue(strategy = GenerationType.IDENTITY)

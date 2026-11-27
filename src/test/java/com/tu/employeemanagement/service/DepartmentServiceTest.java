@@ -106,7 +106,7 @@ class DepartmentServiceTest {
         Department research = Department.builder().id(7L).name("Research").build();
         DepartmentDto response = new DepartmentDto();
         when(departmentMapper.toEntity(request)).thenReturn(research);
-        when(departmentRepository.save(research)).thenReturn(research);
+        when(departmentRepository.saveAndFlush(research)).thenReturn(research);
         when(departmentMapper.toDto(research)).thenReturn(response);
 
         DepartmentDto result = departmentService.create(request);
@@ -122,7 +122,7 @@ class DepartmentServiceTest {
         assertThatThrownBy(() -> departmentService.create(departmentDto("Finance")))
                 .isInstanceOf(ConflictException.class)
                 .hasMessage("Department name is already in use");
-        verify(departmentRepository, never()).save(any());
+        verify(departmentRepository, never()).saveAndFlush(any());
     }
 
     @Test
@@ -133,7 +133,7 @@ class DepartmentServiceTest {
         departmentService.update(1L, departmentDto("Finance"));
 
         verify(departmentRepository, never()).existsByName(any()); // an unchanged name isn't checked for duplicates
-        verify(departmentRepository).save(finance);
+        verify(departmentRepository).saveAndFlush(finance);
     }
 
     @Test
@@ -145,7 +145,7 @@ class DepartmentServiceTest {
         assertThatThrownBy(() -> departmentService.delete(1L))
                 .isInstanceOf(ConflictException.class)
                 .hasMessage("Department still has employees");
-        verify(departmentRepository, never()).save(any());
+        verify(departmentRepository, never()).saveAndFlush(any());
     }
 
     @Test
@@ -156,7 +156,7 @@ class DepartmentServiceTest {
         departmentService.delete(1L);
 
         assertThat(finance.isDeleted()).isTrue(); // a soft delete: the row stays, marked as deleted
-        verify(departmentRepository).save(finance);
+        verify(departmentRepository).saveAndFlush(finance);
         verify(departmentRepository, never()).delete(any());
     }
 

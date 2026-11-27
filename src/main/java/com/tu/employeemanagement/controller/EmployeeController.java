@@ -1,11 +1,14 @@
 package com.tu.employeemanagement.controller;
 
-import java.util.List;
-
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import com.tu.employeemanagement.dto.EmployeeDto;
+import com.tu.employeemanagement.misc.EmployeeManagementConstants.Paging;
 import com.tu.employeemanagement.service.EmployeeService;
 
 import jakarta.validation.Valid;
@@ -19,8 +22,13 @@ public class EmployeeController {
     private final EmployeeService employeeService;
 
     @GetMapping // GET /api/employees
-    public List<EmployeeDto> getAll() {
-        return employeeService.getAll();
+    public PagedModel<EmployeeDto> getAll(
+            @RequestParam(required = false) Long departmentId,
+            @RequestParam(required = false) String namePattern,
+            // sort = "id": without an ORDER BY, PostgreSQL may return the rows in a different order on each request,
+            // so pages could repeat or skip employees
+            @ParameterObject @PageableDefault(size = Paging.DEFAULT_PAGE_SIZE, sort = "id") Pageable pageable) {
+        return new PagedModel<>(employeeService.getAll(departmentId, namePattern, pageable));
     }
 
     @GetMapping("/{id}") // GET /api/employees/1

@@ -2,6 +2,9 @@ package com.tu.employeemanagement.dto;
 
 import lombok.*;
 import jakarta.validation.constraints.*;
+
+import java.time.Instant;
+
 import org.hibernate.validator.constraints.URL;
 
 import com.tu.employeemanagement.misc.EmployeeManagementConstants.ValidationMessages;
@@ -39,4 +42,7 @@ public class EmployeeDto {
     private Long departmentId;
 
     private boolean isDeleted;
+
+    private Instant createdAt;
+    private Instant updatedAt;
 }

@@ -1,11 +1,32 @@
 package com.tu.employeemanagement.misc;
 
+import java.util.Set;
+
 // the app's fixed texts and numbers in one place, grouped by kind. The nested classes are static, so they're used like
 // namespaces: import ...EmployeeManagementConstants.ExceptionMessages, then write ExceptionMessages.EMPLOYEE_NOT_FOUND.
 // They only hold constants, so every class here is final with a private constructor: none can be extended or instantiated
 public final class EmployeeManagementConstants {
 
     private EmployeeManagementConstants() {
+    }
+
+    public static final class Paging {
+
+        public static final int DEFAULT_PAGE_SIZE = 20;
+
+        public static final Set<String> SORTABLE_FIELDS = Set.of(
+                "id",
+                "firstName",
+                "lastName",
+                "profilePicture",
+                "phoneNumber",
+                "email",
+                "department",
+                "isDeleted");
+
+        private Paging() {
+        }
+
     }
 
     // thrown by the services and the seeders; %d and %s are placeholders, e.g. EMPLOYEE_NOT_FOUND.formatted(id)
@@ -19,6 +40,7 @@ public final class EmployeeManagementConstants {
         public static final String EMPLOYEE_EMAIL_IN_USE = "Employee email is already in use";
         public static final String EMPLOYEE_PHONE_NUMBER_IN_USE = "Employee phone number is already in use";
 
+        public static final String BAD_REQUEST_MESSAGE = "Invalid sort field";
         public static final String VALIDATION_FAILED = "Validation failed";
         public static final String SEED_DEPARTMENT_MISSING = "Cannot seed employees: department '%s' does not exist";
 

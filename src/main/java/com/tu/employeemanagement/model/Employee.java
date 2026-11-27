@@ -12,7 +12,7 @@ import com.tu.employeemanagement.misc.EmployeeManagementConstants.ValidationRule
 @AllArgsConstructor
 @Getter
 @Setter
-public class Employee {
+public class Employee extends AuditableEntity {
     @Id
     @Column(name = "employee_id")
     @GeneratedValue(strategy = GenerationType.IDENTITY)

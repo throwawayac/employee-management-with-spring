@@ -1,15 +1,18 @@
 package com.tu.employeemanagement.service;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.tu.employeemanagement.dto.EmployeeDto;
+import com.tu.employeemanagement.exception.BadRequestException;
 import com.tu.employeemanagement.exception.ConflictException;
 import com.tu.employeemanagement.exception.ResourceNotFoundException;
 import com.tu.employeemanagement.mapper.EmployeeMapper;
 import com.tu.employeemanagement.misc.EmployeeManagementConstants.ExceptionMessages;
+import com.tu.employeemanagement.misc.EmployeeManagementConstants.Paging;
 import com.tu.employeemanagement.model.Department;
 import com.tu.employeemanagement.model.Employee;
 import com.tu.employeemanagement.repository.EmployeeRepository;
@@ -25,11 +28,16 @@ public class EmployeeService {
     private final DepartmentService departmentService;
     private final EmployeeMapper employeeMapper;
 
-    public List<EmployeeDto> getAll() {
-        return employeeRepository.findAll().stream()
-                .filter(employee -> !employee.isDeleted()) // soft-deleted employees are hidden
-                .map(employeeMapper::toDto)
-                .toList();
+    public Page<EmployeeDto> getAll(Long departmentId, String name, Pageable pageable) {
+
+        for (Sort.Order order : pageable.getSort()) {
+            if (!Paging.SORTABLE_FIELDS.contains(order.getProperty())) {
+                throw new BadRequestException(ExceptionMessages.BAD_REQUEST_MESSAGE);
+            }
+        }
+
+        String namePattern = name == null ? "%" : "%" + name.toLowerCase() + "%";
+        return employeeRepository.search(departmentId, namePattern, pageable).map(employeeMapper::toDto);
     }
 
     public EmployeeDto getById(Long id) {
@@ -49,7 +57,7 @@ public class EmployeeService {
         Employee employee = employeeMapper.toEntity(dto);
         employee.setId(null); // the database generates the id, ignore one sent by the client
         employee.setDepartment(departmentService.findDepartment(dto.getDepartmentId())); // the mapper ignores department
-        return employeeMapper.toDto(employeeRepository.save(employee));
+        return employeeMapper.toDto(employeeRepository.saveAndFlush(employee));
     }
 
     public EmployeeDto update(Long id, EmployeeDto dto) {
@@ -70,13 +78,13 @@ public class EmployeeService {
         employee.setPhoneNumber(dto.getPhoneNumber());
         employee.setEmail(dto.getEmail());
         employee.setDepartment(department);
-        return employeeMapper.toDto(employeeRepository.save(employee));
+        return employeeMapper.toDto(employeeRepository.saveAndFlush(employee));
     }
 
     public void delete(Long id) {
         Employee employee = findEmployee(id);
         employee.setDeleted(true);
-        employeeRepository.save(employee);
+        employeeRepository.saveAndFlush(employee);
     }
 
     @Deprecated // use delete(); this removes the row for good
