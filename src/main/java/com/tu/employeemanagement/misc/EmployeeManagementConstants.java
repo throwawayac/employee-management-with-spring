@@ -43,6 +43,7 @@ public final class EmployeeManagementConstants {
         public static final String BAD_REQUEST_MESSAGE = "Invalid sort field";
         public static final String VALIDATION_FAILED = "Validation failed";
         public static final String SEED_DEPARTMENT_MISSING = "Cannot seed employees: department '%s' does not exist";
+        public static final String SEED_PROJECT_EMPLOYEES_MISSING = "Cannot seed projects: no active employees exist";
 
         private ExceptionMessages() {
         }
@@ -100,6 +101,8 @@ public final class EmployeeManagementConstants {
         public static final String DEPARTMENTS_SEEDED = "Departments seeded successfully.";
         public static final String EMPLOYEES_ALREADY_EXIST = "Employees already exist. Skipping seeding.";
         public static final String EMPLOYEES_SEEDED = "Employees seeded successfully.";
+        public static final String PROJECTS_ALREADY_EXIST = "Projects already exist. Skipping seeding.";
+        public static final String PROJECTS_SEEDED = "Projects seeded successfully.";
 
         private LogMessages() {
         }
@@ -119,11 +122,23 @@ public final class EmployeeManagementConstants {
 
     }
 
-    // the @Order the seeders run in: EmployeeSeeder needs the departments that DepartmentSeeder creates
+    public static final class SeedProjects {
+
+        public static final String WEBSITE_REDESIGN = "Website Redesign";
+        public static final String MOBILE_APP = "Mobile App";
+        public static final String DATA_MIGRATION = "Data Migration";
+
+        private SeedProjects() {
+        }
+
+    }
+
+    // seeders run in dependency order: employees need departments, and projects need employees
     public static final class SeederOrder {
 
         public static final int DEPARTMENTS = 1;
         public static final int EMPLOYEES = 2;
+        public static final int PROJECTS = 3;
 
         private SeederOrder() {
         }

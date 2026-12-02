@@ -93,7 +93,7 @@ public class EmployeeService {
     }
 
     // soft-deleted employees count as not found
-    private Employee findEmployee(Long id) {
+    public Employee findEmployee(Long id) {
         return employeeRepository.findById(id)
                 .filter(employee -> !employee.isDeleted())
                 .orElseThrow(() -> new ResourceNotFoundException(ExceptionMessages.EMPLOYEE_NOT_FOUND.formatted(id)));
