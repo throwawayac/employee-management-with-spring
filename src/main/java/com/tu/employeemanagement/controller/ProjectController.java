@@ -33,7 +33,7 @@ public class ProjectController {
     }
 
     @GetMapping("/{id}")
-    public ProjectDto getById(Long id) {
+    public ProjectDto getById(@PathVariable Long id) {
         return projectService.getById(id);
     }
 
