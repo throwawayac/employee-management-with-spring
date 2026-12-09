@@ -39,9 +39,12 @@ public final class EmployeeManagementConstants {
         public static final String EMPLOYEE_NOT_FOUND = "Employee %d not found";
         public static final String EMPLOYEE_EMAIL_IN_USE = "Employee email is already in use";
         public static final String EMPLOYEE_PHONE_NUMBER_IN_USE = "Employee phone number is already in use";
+        public static final String EMPLOYEE_FOR_USER_NOT_FOUND = "No employee found for user '%s'";
 
         public static final String BAD_REQUEST_MESSAGE = "Invalid sort field";
         public static final String VALIDATION_FAILED = "Validation failed";
+        public static final String AUTHENTICATION_REQUIRED = "Log in with a valid username and password";
+        public static final String ACCESS_DENIED = "You don't have permission to do this";
         public static final String SEED_DEPARTMENT_MISSING = "Cannot seed employees: department '%s' does not exist";
         public static final String SEED_PROJECT_EMPLOYEES_MISSING = "Cannot seed projects: no active employees exist";
 

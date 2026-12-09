@@ -20,10 +20,13 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.tu.employeemanagement.config.SecurityConfig;
 import com.tu.employeemanagement.dto.DepartmentDto;
 import com.tu.employeemanagement.exception.ConflictException;
 import com.tu.employeemanagement.exception.ResourceNotFoundException;
@@ -33,6 +36,8 @@ import com.tu.employeemanagement.service.DepartmentService;
 // and MockMvc sends it requests without a real server. The service is a mock, so no database is involved:
 // these tests check the HTTP side, i.e. URLs, status codes, JSON bodies and error responses
 @WebMvcTest(DepartmentController.class)
+@Import(SecurityConfig.class) // the slice leaves @Configuration classes out; without it, Spring Boot's default rules apply
+@WithMockUser(roles = "ADMIN") // every test runs as a logged-in admin, so these tests still check only the controller
 class DepartmentControllerTest {
 
     @Autowired

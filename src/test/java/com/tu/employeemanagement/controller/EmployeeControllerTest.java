@@ -12,15 +12,20 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.tu.employeemanagement.config.SecurityConfig;
 import com.tu.employeemanagement.dto.EmployeeDto;
 import com.tu.employeemanagement.service.EmployeeService;
 
 // same setup as DepartmentControllerTest; these tests add the cases that are new for employees
 @WebMvcTest(EmployeeController.class)
+@Import(SecurityConfig.class)
+@WithMockUser(roles = "ADMIN")
 class EmployeeControllerTest {
 
     @Autowired
@@ -86,6 +91,19 @@ class EmployeeControllerTest {
                 .andExpect(jsonPath("$.detail").value("Failed to convert 'id' with value: 'abc'"));
 
         verifyNoInteractions(employeeService);
+    }
+
+    @Test
+    @WithMockUser(username = "jane", roles = "USER") // for this test, instead of the admin above
+    void getMeReturnsTheEmployeeOfTheLoggedInUser() throws Exception {
+        EmployeeDto jane = new EmployeeDto();
+        jane.setEmail("jane.smith@example.com");
+        when(employeeService.getByUsername("jane")).thenReturn(jane);
+
+        // "/me" has to reach getMe with the logged-in username, not getById, which would answer 400 for "me"
+        mockMvc.perform(get("/api/employees/me"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("jane.smith@example.com"));
     }
 
 }

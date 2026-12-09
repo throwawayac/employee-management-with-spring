@@ -13,8 +13,10 @@ import com.tu.employeemanagement.exception.ResourceNotFoundException;
 import com.tu.employeemanagement.mapper.EmployeeMapper;
 import com.tu.employeemanagement.misc.EmployeeManagementConstants.ExceptionMessages;
 import com.tu.employeemanagement.misc.EmployeeManagementConstants.Paging;
+import com.tu.employeemanagement.model.AppUser;
 import com.tu.employeemanagement.model.Department;
 import com.tu.employeemanagement.model.Employee;
+import com.tu.employeemanagement.repository.AppUserRepository;
 import com.tu.employeemanagement.repository.EmployeeRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -27,6 +29,7 @@ public class EmployeeService {
     private final EmployeeRepository employeeRepository;
     private final DepartmentService departmentService;
     private final EmployeeMapper employeeMapper;
+    private final AppUserRepository appUserRepository;
 
     public Page<EmployeeDto> getAll(Long departmentId, String name, Pageable pageable) {
 
@@ -42,6 +45,17 @@ public class EmployeeService {
 
     public EmployeeDto getById(Long id) {
         return employeeMapper.toDto(findEmployee(id));
+    }
+
+    // the employee behind a logged-in account (GET /api/employees/me). Not found: an account that isn't an employee,
+    // like admin, or one whose employee was soft-deleted
+    public EmployeeDto getByUsername(String username) {
+        Employee employee = appUserRepository.findByUsername(username)
+                .map(AppUser::getEmployee) // empty when users.employee_id is NULL
+                .filter(linked -> !linked.isDeleted())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        ExceptionMessages.EMPLOYEE_FOR_USER_NOT_FOUND.formatted(username)));
+        return employeeMapper.toDto(employee);
     }
 
     public EmployeeDto create(EmployeeDto dto) {

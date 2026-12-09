@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import com.tu.employeemanagement.dto.EmployeeDto;
@@ -29,6 +30,14 @@ public class EmployeeController {
             // so pages could repeat or skip employees
             @ParameterObject @PageableDefault(size = Paging.DEFAULT_PAGE_SIZE, sort = "id") Pageable pageable) {
         return new PagedModel<>(employeeService.getAll(departmentId, namePattern, pageable));
+    }
+
+    // the logged-in user's own employee; 404 for an account that isn't an employee, like admin. Spring MVC fills in
+    // authentication: who Spring Security logged in for this request. A fixed path like "/me" wins over "/{id}",
+    // which would otherwise try to read "me" as a number
+    @GetMapping("/me") // GET /api/employees/me
+    public EmployeeDto getMe(Authentication authentication) {
+        return employeeService.getByUsername(authentication.getName());
     }
 
     @GetMapping("/{id}") // GET /api/employees/1

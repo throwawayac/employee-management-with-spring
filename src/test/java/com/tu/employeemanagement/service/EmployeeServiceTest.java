@@ -19,8 +19,10 @@ import com.tu.employeemanagement.dto.EmployeeDto;
 import com.tu.employeemanagement.exception.ConflictException;
 import com.tu.employeemanagement.exception.ResourceNotFoundException;
 import com.tu.employeemanagement.mapper.EmployeeMapper;
+import com.tu.employeemanagement.model.AppUser;
 import com.tu.employeemanagement.model.Department;
 import com.tu.employeemanagement.model.Employee;
+import com.tu.employeemanagement.repository.AppUserRepository;
 import com.tu.employeemanagement.repository.EmployeeRepository;
 
 // same idea as DepartmentServiceTest. DepartmentService is a mock here too, so only EmployeeService's rules run
@@ -35,6 +37,9 @@ class EmployeeServiceTest {
 
     @Mock
     private EmployeeMapper employeeMapper;
+
+    @Mock
+    private AppUserRepository appUserRepository;
 
     @InjectMocks
     private EmployeeService employeeService;
@@ -135,6 +140,38 @@ class EmployeeServiceTest {
                 .isInstanceOf(ConflictException.class)
                 .hasMessage("Employee phone number is already in use");
         verify(employeeRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void getByUsernameReturnsTheEmployeeOfTheAccount() {
+        Employee jane = Employee.builder().id(2L).email("jane.smith@example.com").build();
+        EmployeeDto janeDto = new EmployeeDto();
+        when(appUserRepository.findByUsername("jane"))
+                .thenReturn(Optional.of(AppUser.builder().username("jane").employee(jane).build()));
+        when(employeeMapper.toDto(jane)).thenReturn(janeDto);
+
+        assertThat(employeeService.getByUsername("jane")).isSameAs(janeDto);
+    }
+
+    @Test
+    void getByUsernameReturns404ForAnAccountWithoutAnEmployee() {
+        when(appUserRepository.findByUsername("admin"))
+                .thenReturn(Optional.of(AppUser.builder().username("admin").build())); // employee is null
+
+        assertThatThrownBy(() -> employeeService.getByUsername("admin"))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("No employee found for user 'admin'");
+    }
+
+    @Test
+    void getByUsernameTreatsASoftDeletedEmployeeAsNotFound() {
+        Employee deleted = Employee.builder().id(1L).isDeleted(true).build();
+        when(appUserRepository.findByUsername("john"))
+                .thenReturn(Optional.of(AppUser.builder().username("john").employee(deleted).build()));
+
+        assertThatThrownBy(() -> employeeService.getByUsername("john"))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("No employee found for user 'john'");
     }
 
     // a valid request; each test changes only the field it's about
