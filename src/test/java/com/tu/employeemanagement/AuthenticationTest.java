@@ -72,4 +72,11 @@ class AuthenticationTest {
                 .andExpect(jsonPath("$.detail").value("No employee found for user 'admin'"));
     }
 
+    @Test
+    void anUnknownUsernameGetsTheSame401AsAWrongPassword() throws Exception {
+        mockMvc.perform(get("/api/departments").with(httpBasic("nobody", "adminPassword")))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.detail").value("Log in with a valid username and password"));
+    }
+
 }

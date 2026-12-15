@@ -1,0 +1,31 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+jobs:
+    test:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: actions/setup-java@v6
+              with:
+                distribution: temurin
+                java-version: 25
+                cache: maven
+
+            - name: Tests on H2 and PostgreSQL in Docker
+              run: ./mvnw -B test
+
+            - name: Mutation testing
+              run: ./mvnw -B test-compile pitest:mutationCoverage
+
+            - name: Keep the mutation report
+              if: always()
+              uses: actions/upload-artifact@v7
+              with:
+                name: pit-report
+                path: target/pit-reports

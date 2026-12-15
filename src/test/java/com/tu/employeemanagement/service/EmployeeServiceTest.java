@@ -174,6 +174,40 @@ class EmployeeServiceTest {
                 .hasMessage("No employee found for user 'john'");
     }
 
+    @Test
+    void updateCopiesTheNewValuesOntoTheEmployee() {
+        Employee john = Employee.builder()
+                .id(1L)
+                .firstName("Old")
+                .lastName("Name")
+                .profilePicture("https://old.example.com/photo.jpg")
+                .email("old@example.com")
+                .phoneNumber("+12025550000")
+                .build();
+        EmployeeDto request = johnDoe();
+        request.setFirstName("Jane");
+        request.setLastName("Smith");
+        request.setProfilePicture("https://example.com/jane.jpg");
+        request.setEmail("jane.smith@example.com");
+        request.setPhoneNumber("+12025550102");
+        Department finance = Department.builder().id(1L).name("Finance").build();
+
+        when(employeeRepository.findById(1L)).thenReturn(Optional.of(john));
+        when(employeeRepository.existsByEmail("jane.smith@example.com")).thenReturn(false);
+        when(employeeRepository.existsByPhoneNumber("+12025550102")).thenReturn(false);
+        when(departmentService.findDepartment(1L)).thenReturn(finance);
+
+        employeeService.update(1L, request);
+
+        assertThat(john.getFirstName()).isEqualTo("Jane");
+        assertThat(john.getLastName()).isEqualTo("Smith");
+        assertThat(john.getProfilePicture()).isEqualTo("https://example.com/jane.jpg");
+        assertThat(john.getEmail()).isEqualTo("jane.smith@example.com");
+        assertThat(john.getPhoneNumber()).isEqualTo("+12025550102");
+        assertThat(john.getDepartment()).isSameAs(finance);
+        verify(employeeRepository).saveAndFlush(john);
+    }
+
     // a valid request; each test changes only the field it's about
     private static EmployeeDto johnDoe() {
         EmployeeDto dto = new EmployeeDto();
