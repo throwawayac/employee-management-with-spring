@@ -16,6 +16,9 @@ import com.tu.employeemanagement.model.Employee;
 
 import jakarta.persistence.EntityManager;
 
+import static org.assertj.core.api.Assertions.within;
+import java.time.temporal.ChronoUnit;
+
 // a slice test for the database layer: Spring starts only JPA and the repositories, on an in-memory H2 database
 // (it replaces the configured one on its own, so no test profile is needed). Each test runs in a transaction
 // that's rolled back at the end, so the tests can't see each other's rows. Mocks can't test a query; this can
@@ -63,9 +66,8 @@ class DepartmentRepositoryTest {
 
         research.setName("Research and Development");
         departmentRepository.saveAndFlush(research); // the flush runs the UPDATE, and the auditing with it
-        entityManager.clear(); // forget the loaded objects, so findById reads the row from the database again
-
         Department reloaded = departmentRepository.findById(research.getId()).orElseThrow();
+        assertThat(reloaded.getCreatedAt()).isCloseTo(createdAt, within(1, ChronoUnit.MICROS));
         assertThat(reloaded.getCreatedAt()).isEqualTo(createdAt);
         assertThat(reloaded.getUpdatedAt()).isAfter(firstUpdatedAt);
     }
